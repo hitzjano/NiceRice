@@ -103,6 +103,8 @@ def remove_duplicate_keys(values):
         value = get_value(KEYS, p)
         if value in ours and p not in values:
             query("-c", KEYS, "-p", p, "-r", check=False)
+            # Delete ours as well: xfwm4 only reloads when apply() adds it again
+            query("-c", KEYS, "-p", ours[value], "-r", check=False)
 
 
 def apply(file, *subst):
@@ -120,6 +122,11 @@ def apply(file, *subst):
 def check(file, channel, *subst):
     wrong = [p for p, (t, w) in load(file, subst)["values"][channel].items()
               if not same(t, w, get_value(channel, p))]
+    if channel == KEYS:
+        values = load(file, subst)["values"][KEYS]
+        ours = {w for p, (_, w) in values.items() if p.startswith("/xfwm4/custom/")}
+        wrong += [p for p in paths(KEYS, "/xfwm4/custom/")
+                  if p not in values and get_value(KEYS, p) in ours]
     for p in wrong:
         print(f"  differs: {channel} {p}", file=sys.stderr)
     sys.exit(bool(wrong))
