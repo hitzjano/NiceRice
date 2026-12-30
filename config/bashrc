@@ -1,0 +1,33 @@
+# NiceRice: prompt colour and spinning logo for bash.
+# Loaded from ~/.bashrc.
+# shellcheck shell=bash disable=SC2016,SC2034,SC2154
+[[ $- == *i* ]] || return 0
+
+case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) PATH="$PATH:$HOME/.local/bin" ;; esac
+
+if [[ $TERM == *color* ]]; then
+  PS1='${debian_chroot:+($debian_chroot)}\[\033[01;38;2;78;220;232m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '
+fi
+
+# The Debian logo spins until Enter is pressed. Typing works as usual.
+anim_stop() {
+  [ -n "$ANIM_PID" ] || return
+  kill "$ANIM_PID" 2>/dev/null
+  local i x
+  for i in {1..40}; do
+    x=; { read -r -d '' x < "/proc/$ANIM_PID/cmdline"; } 2>/dev/null
+    [ -n "$x" ] || break
+    sleep 0.02
+  done
+}
+anim_prompt() {
+  local rc=$?
+  if [ -n "$ANIM_PID" ] && (( ANIM_N++ )); then anim_stop; unset ANIM_PID PS0; fi
+  return $rc
+}
+if [[ -t 1 && -f $HOME/.local/share/debian-spin.py ]] && command -v fastfetch >/dev/null; then
+  ANIM_N=0
+  ANIM_PID=$(fastfetch --logo none --pipe false --color "38;2;78;220;232" </dev/null | python3 "$HOME/.local/share/debian-spin.py" $$ 2>/dev/null)
+  PS0='$(anim_stop)'
+  PROMPT_COMMAND="anim_prompt${PROMPT_COMMAND:+; $PROMPT_COMMAND}"
+fi

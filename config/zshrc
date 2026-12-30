@@ -1,0 +1,51 @@
+# History and basics
+HISTFILE=~/.zsh_history HISTSIZE=20000 SAVEHIST=20000
+setopt SHARE_HISTORY HIST_IGNORE_ALL_DUPS HIST_IGNORE_SPACE INTERACTIVE_COMMENTS
+bindkey -e
+bindkey '^[[H' beginning-of-line '^[[F' end-of-line '^[[3~' delete-char
+bindkey '^[[1;5C' forward-word '^[[1;5D' backward-word
+typeset -U path; path=(~/.local/bin $path)
+eval "$(dircolors -b)"
+alias ls='ls --color=auto' grep='grep --color=auto' ll='ls -alF' la='ls -A'
+
+# Tab completion
+autoload -Uz compinit && compinit
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
+
+# Prompt
+PROMPT='%B%F{#4edce8}%n@%m%f%b:%B%F{#82aaff}%~%f%b%(!.#.$) '
+
+# Grey suggestions, Tab accepts them
+ZSH_AUTOSUGGEST_STRATEGY=(history)
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#77778c'
+source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+_tab() { if [[ -n $POSTDISPLAY ]]; then zle autosuggest-accept; else zle expand-or-complete; fi }
+zle -N _tab
+bindkey '^I' _tab
+
+# Spinning Debian logo until Enter
+anim_stop() {
+  [[ -n $ANIM_PID ]] || return 0
+  kill $ANIM_PID 2>/dev/null
+  local i x
+  for i in {1..40}; do
+    x=; { read -r -d $'\0' x < /proc/$ANIM_PID/cmdline } 2>/dev/null
+    [[ -n $x ]] || break
+    sleep 0.02
+  done
+  unset ANIM_PID
+}
+anim_precmd() { (( ANIM_N++ )) && anim_stop; return 0 }
+if [[ -t 1 && -f ~/.local/share/debian-spin.py ]] && (( $+commands[fastfetch] )); then
+  ANIM_N=0
+  ANIM_PID=$(fastfetch --logo none --pipe false --color "38;2;78;220;232" </dev/null | python3 ~/.local/share/debian-spin.py $$ 2>/dev/null)
+  autoload -Uz add-zsh-hook
+  add-zsh-hook precmd anim_precmd
+  add-zsh-hook preexec anim_stop
+fi
+
+# Syntax highlighting (has to come last)
+source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+for k in command builtin alias function precommand; do ZSH_HIGHLIGHT_STYLES[$k]='fg=#8a7bff,bold'; done
+ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=#8a7bff'

@@ -1,0 +1,37 @@
+#!/bin/bash
+# Sets the newest image in ~/.local/share/nicerice/wallpaper as background
+# on all connected monitors and all workspaces.
+#   nicerice-wallpaper           set it everywhere
+#   nicerice-wallpaper --new     only where no other image was chosen (autostart)
+set -u
+FOLDER=$HOME/.local/share/nicerice/wallpaper
+
+image=$(find -L "$FOLDER" -maxdepth 1 -type f \
+  \( -iname '*.svg' -o -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) \
+  -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -n 1 | cut -d' ' -f2-)
+[[ -n $image ]] || { echo "No image found in $FOLDER." >&2; exit 1; }
+
+workspaces=$(xfconf-query -c xfwm4 -p /general/workspace_count 2>/dev/null)
+[[ $workspaces =~ ^[0-9]+$ ]] || workspaces=4
+
+monitors=$(xrandr --query 2>/dev/null | awk '/ connected/ {print $1}')
+[[ -n $monitors ]] || { echo "No monitors found. Is the desktop session running?" >&2; exit 1; }
+
+while read -r m; do
+  for (( i = 0; i < workspaces; i++ )); do
+    p=/backdrop/screen0/monitor$m/workspace$i
+    old=$(xfconf-query -c xfce4-desktop -p "$p/last-image" 2>/dev/null)
+    # Do not override a manually chosen image at login
+    if [[ ${1:-} == --new && -n $old && -e $old && $old != "$FOLDER"/* && $old != /usr/share/* ]]; then
+      continue
+    fi
+    xfconf-query -c xfce4-desktop -p "$p/last-image" -n -t string -s "$image" || exit 1
+    xfconf-query -c xfce4-desktop -p "$p/image-style" -n -t int -s 5
+  done
+done <<< "$monitors"
+
+# Same file name, new content: reload the background
+if [[ ${1:-} != --new ]] && pgrep -u "$(id -u)" -x xfdesktop >/dev/null; then
+  xfdesktop --reload >/dev/null 2>&1
+fi
+exit 0

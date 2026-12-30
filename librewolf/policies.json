@@ -1,0 +1,19 @@
+{
+  "policies": {
+    "ExtensionSettings": {
+      "uBlock0@raymondhill.net": {
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/uBlock0@raymondhill.net/latest.xpi",
+        "installation_mode": "normal_installed",
+        "private_browsing": true
+      },
+      "addon@darkreader.org": {
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/addon@darkreader.org/latest.xpi",
+        "installation_mode": "normal_installed"
+      },
+      "{47bf427e-c83d-457d-9b3d-3db4118574bd}": {
+        "install_url": "https://addons.mozilla.org/firefox/downloads/latest/nighttab/latest.xpi",
+        "installation_mode": "normal_installed"
+      }
+    }
+  }
+}
