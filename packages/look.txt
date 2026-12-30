@@ -1,2 +1,24 @@
 # Packages for the look, always installed
-
+bat
+ca-certificates
+curl
+dconf-gsettings-backend
+fastfetch
+fontconfig
+git
+gsettings-desktop-schemas
+libglib2.0-bin
+librsvg2-common
+papirus-icon-theme
+plank
+python3
+python3-pil
+thunar
+x11-xserver-utils
+xdg-utils
+xfce4-notifyd
+xfce4-pulseaudio-plugin
+xfce4-terminal
+zsh
+zsh-autosuggestions
+zsh-syntax-highlighting

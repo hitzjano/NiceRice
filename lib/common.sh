@@ -29,6 +29,7 @@ FILES=(
   .local/share/debian-spin.py
   .local/share/fonts/nicerice
   .local/share/nicerice/wallpaper
+  .local/share/xfce4/helpers/librewolf.desktop
   .local/share/plank/themes/Clear
   .themes/Dracula-Blue
   .themes/border-only
@@ -42,6 +43,13 @@ die() { printf '\n%sAborted:%s %s\n' "$R" "$N" "$*" >&2; exit 1; }
 # Connect to the desktop session, even when the script runs over SSH
 session() {
   local uid; uid=$(id -u)
+  # Over SSH programs would think they run in a text console, Plank refuses to start
+  local pid v
+  if pid=$(pgrep -u "$uid" -o -x xfce4-session); then
+    while IFS= read -r -d '' v; do
+      case $v in XDG_SESSION_TYPE=*|XDG_*DESKTOP=*|XDG_MENU_PREFIX=*|XDG_DATA_DIRS=*|XDG_CONFIG_DIRS=*|DESKTOP_SESSION=*) export "${v?}" ;; esac
+    done < "/proc/$pid/environ"
+  fi
   export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$uid}
   if [[ -z ${DBUS_SESSION_BUS_ADDRESS:-} && -S $XDG_RUNTIME_DIR/bus ]]; then
     export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus

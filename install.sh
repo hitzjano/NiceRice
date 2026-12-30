@@ -53,7 +53,8 @@ for p in xfce4-session xfconf-query xfwm4; do
   command -v "$p" >/dev/null || die "Xfce is missing ($p). Install it with: sudo apt install task-xfce-desktop"
 done
 command -v sudo >/dev/null || die "sudo is missing. Run as root: apt install sudo && /usr/sbin/adduser $USER sudo, then log out and back in."
-sudo -v || die "No sudo rights. Run as root: /usr/sbin/adduser $USER sudo, then log out and back in."
+# sudo -v alone asks for a password even if commands run without one (cloud images)
+sudo -n true 2>/dev/null || sudo -v || die "No sudo rights. Run as root: /usr/sbin/adduser $USER sudo, then log out and back in."
 
 read_list() { grep -vE '^[[:space:]]*(#|$)' "$1"; }
 installed() { [[ $(dpkg-query -W -f '${db:Status-Status}' "$1" 2>/dev/null) == installed ]]; }
@@ -61,6 +62,7 @@ installed() { [[ $(dpkg-query -W -f '${db:Status-Status}' "$1" 2>/dev/null) == i
 # ---------------------------------------------------------------- Packages
 step "Installing packages"
 mapfile -t packages < <(read_list "$REPO/packages/look.txt")
+(( ${#packages[@]} )) || die "packages/look.txt is empty. The download of this repo is incomplete."
 if (( APPS )); then mapfile -t -O "${#packages[@]}" packages < <(read_list "$REPO/packages/apps.txt"); fi
 if (( LIBREWOLF )); then packages+=(extrepo); fi
 
@@ -109,7 +111,8 @@ info "$state"
 TEMP=$(mktemp -d)
 fetch_commit() { # URL COMMIT TARGET [PATH]: Git verifies the content through the commit hash
   git init -q "$3"
-  git -C "$3" fetch -q --depth 1 --filter=blob:none "$1" "$2"
+  # The filter saves a lot for a single folder, but fetches file by file
+  git -C "$3" fetch -q --depth 1 ${4:+--filter=blob:none} "$1" "$2"
   git -C "$3" checkout -q FETCH_HEAD -- "${4:-.}"
 }
 up_to_date() { [[ -f $1/.nicerice && $(< "$1/.nicerice") == "$2" ]]; }
@@ -233,7 +236,9 @@ if (( LIBREWOLF )); then
     install -m 644 "$REPO/librewolf/librewolf.overrides.cfg" "$lw"
   fi
   xdg-mime default librewolf.desktop x-scheme-handler/http x-scheme-handler/https text/html application/xhtml+xml
-  mkdir -p ~/.config/xfce4
+  # Without this description Xfce hangs when another program opens a link
+  mkdir -p ~/.config/xfce4 ~/.local/share/xfce4/helpers
+  install -m 644 "$REPO/librewolf/xfce-helper.desktop" ~/.local/share/xfce4/helpers/librewolf.desktop
   touch ~/.config/xfce4/helpers.rc
   sed -i '/^WebBrowser=/d' ~/.config/xfce4/helpers.rc
   echo WebBrowser=librewolf >> ~/.config/xfce4/helpers.rc
@@ -265,7 +270,7 @@ wallpaper_ok() {
   done < <(xrandr --query | awk '/ connected/ {print $1}')
 }
 dock_ok() { [[ $(gsettings get "$PLANK" theme) == "'Clear'" ]] && running plank; }
-librewolf_ok() { installed librewolf && python3 -c 'import json,sys; e=json.load(open(sys.argv[1]))["policies"]["ExtensionSettings"]; sys.exit("addon@darkreader.org" not in e)' "$POLICY"; }
+librewolf_ok() { installed librewolf && [[ -f ~/.local/share/xfce4/helpers/librewolf.desktop ]] && python3 -c 'import json,sys; e=json.load(open(sys.argv[1]))["policies"]["ExtensionSettings"]; sys.exit("addon@darkreader.org" not in e)' "$POLICY"; }
 }
 
 report "Packages" packages_ok

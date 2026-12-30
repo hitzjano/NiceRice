@@ -1,3 +1,25 @@
 # update.sh does not suggest these packages.
 # Left out on purpose or handled elsewhere.
-
+build-essential
+chafa
+extrepo
+ffmpeg
+flatpak
+intel-microcode
+amd64-microcode
+librewolf
+pipx
+proton-pass
+python3-dev
+qemu-guest-agent
+spice-vdagent
+teamviewer
+xfce4-docklike-plugin
+adwaita-icon-theme
+gcc-14-base
+logsave
+openssl-provider-legacy
+os-prober
+shared-mime-info
+sqv
+zlib1g
