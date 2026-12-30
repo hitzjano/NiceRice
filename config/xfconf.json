@@ -74,7 +74,7 @@
       "/panels/panel-1/icon-size": ["uint", "16"],
       "/panels/panel-1/size": ["uint", "26"],
       "/panels/panel-1/background-style": ["uint", "1"],
-      "/panels/panel-1/background-rgba": ["double[]", ["0.157", "0.165", "0.212", "0.9"]],
+      "/panels/panel-1/background-rgba": ["double[]", ["0.157", "0.165", "0.212", "0"]],
       "/panels/panel-1/plugin-ids": ["int[]", ["101", "102", "103", "105", "106", "107", "108", "109", "111"]],
       "/plugins/plugin-101": ["string", "clock"],
       "/plugins/plugin-101/mode": ["uint", "2"],

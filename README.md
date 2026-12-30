@@ -34,7 +34,7 @@ If Debian says "is not in the sudoers file", run this as root and log in again: 
 
 - **Shell:** zsh in the Xfce terminal with grey suggestions (Tab accepts them), a Tab menu and syntax highlighting. Your login shell stays bash.
 - **Terminal:** custom colours, slightly transparent, size and position fitted to your screen, and a Debian logo that spins next to fastfetch until you first press Enter
-- **Xfce:** Dracula-Blue theme, border-only window frames, single-colour cyan icons, JetBrains Mono font, a slim top panel, 4 workspaces
+- **Xfce:** Dracula-Blue theme, border-only window frames, single-colour cyan icons, JetBrains Mono font, a slim transparent top panel, 4 workspaces
 - **Files:** Thunar with the same background and transparency as the terminal
 - **Dock:** Plank with its own transparent theme, always visible. The first icon opens the application menu. The dot below the active program rises a little.
 - **LibreWolf:** default browser with uBlock Origin, Dark Reader and nightTab
