@@ -23,3 +23,27 @@ VteTerminal, vte-terminal {
     border-bottom-right-radius: 10rem;
     padding-right: 0.5rem;
 }
+
+/* Thunar: same background and transparency as the terminal (#12101a, 88 %) */
+window.thunar {
+    background-color: rgba(18, 16, 26, 0.88);
+    background-image: none;
+}
+window.thunar box,
+window.thunar grid,
+window.thunar paned,
+window.thunar notebook,
+window.thunar notebook > stack,
+window.thunar notebook > header,
+window.thunar scrolledwindow,
+window.thunar viewport,
+window.thunar menubar,
+window.thunar toolbar,
+window.thunar statusbar,
+window.thunar .sidebar,
+window.thunar .view:not(:selected),
+window.thunar iconview:not(:selected),
+window.thunar treeview:not(:selected) {
+    background-color: transparent;
+    background-image: none;
+}

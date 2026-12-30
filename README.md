@@ -34,8 +34,9 @@ If Debian says "is not in the sudoers file", run this as root and log in again: 
 
 - **Shell:** zsh in the Xfce terminal with grey suggestions (Tab accepts them), a Tab menu and syntax highlighting. Your login shell stays bash.
 - **Terminal:** custom colours, slightly transparent, size and position fitted to your screen, and a Debian logo that spins next to fastfetch until you first press Enter
-- **Xfce:** Dracula-Blue theme, border-only window frames, Papirus-Dark icons, JetBrains Mono font, a slim top panel, 4 workspaces
-- **Dock:** Plank with its own transparent theme. It hides itself and appears at the bottom edge.
+- **Xfce:** Dracula-Blue theme, border-only window frames, single-colour cyan icons, JetBrains Mono font, a slim top panel, 4 workspaces
+- **Files:** Thunar with the same background and transparency as the terminal
+- **Dock:** Plank with its own transparent theme, always visible. The first icon opens the application menu. The dot below the active program rises a little.
 - **LibreWolf:** default browser with uBlock Origin, Dark Reader and nightTab
 - **Programs:** `btop` with matching colours, `ncdu`
 
@@ -58,6 +59,15 @@ Windows also tile when you drag them to the screen edge. xfwm4 remembers only on
 ## Changing the wallpaper
 
 Put an image into `~/.local/share/nicerice/wallpaper/` and run `nicerice-wallpaper`. The newest image is used on all monitors and workspaces, including monitors you connect later and remote desktop (RDP) sessions. An image chosen in the Xfce settings is kept at login.
+
+## Changing the icon colour
+
+Set `ICON_COLOR` in `install.sh` and run it again. Programs without a YAMIS icon keep their coloured Papirus icon.
+
+## Changing the dock
+
+- **Hide it automatically:** `gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ hide-mode auto`. The dock then only appears when the mouse touches the middle of the bottom edge.
+- **Rising dot:** Plank has no setting for this, so `src/plank-dot.c` is compiled during installation and loaded into Plank. `RISE` is the height, `ActiveTime` in `config/plank-clear.theme` the speed. Without `~/.local/lib/nicerice/plank-dot.so` Plank starts with its normal look.
 
 ## Manual steps
 
@@ -87,6 +97,7 @@ Themes, icons and the font are not part of this repo. They are downloaded during
 | Dracula GTK (base for Dracula-Blue, recoloured locally) | [dracula/gtk](https://github.com/dracula/gtk), commit `71640b9` | GPL-3.0 |
 | border-only (window frames) | [iamabhas/dotfiles](https://github.com/iamabhas/dotfiles), commit `f3407eb` | none stated |
 | JetBrains Mono 2.242 | [JetBrains/JetBrainsMono](https://github.com/JetBrains/JetBrainsMono) | OFL-1.1 |
+| YAMIS icons (recoloured locally) | [harpoonwithaz/YAMIS-Cosmic](https://github.com/harpoonwithaz/YAMIS-Cosmic), commit `8e6ef01`, based on [YAMIS by Dirn](https://bitbucket.org/dirn-typo/yet-another-monochrome-icon-set) | GPL-3.0 |
 | Papirus icons, Plank, other packages | Debian 13 | see `/usr/share/doc/PACKAGE/copyright` |
 | LibreWolf | [librewolf.net](https://librewolf.net), via `extrepo` | MPL-2.0 |
 | Add-ons | [addons.mozilla.org](https://addons.mozilla.org) | see each add-on page |

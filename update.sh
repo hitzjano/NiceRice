@@ -40,6 +40,7 @@ take ~/.zshrc config/zshrc
 take ~/.config/nicerice/bashrc config/bashrc
 take ~/.config/gtk-3.0/gtk.css config/gtk.css
 take ~/.local/share/debian-spin.py bin/debian-spin.py
+take ~/.local/bin/nicerice-dock bin/nicerice-dock
 take ~/.local/bin/nicerice-terminal bin/nicerice-terminal
 take ~/.local/bin/nicerice-wallpaper bin/nicerice-wallpaper
 take ~/.local/share/plank/themes/Clear/dock.theme config/plank-clear.theme

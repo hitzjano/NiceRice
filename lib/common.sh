@@ -23,11 +23,15 @@ FILES=(
   .config/autostart/nicerice-wallpaper.desktop
   .config/librewolf/librewolf/librewolf.overrides.cfg
   .local/bin/bat
+  .local/bin/nicerice-dock
   .local/bin/nicerice-terminal
   .local/bin/nicerice-wallpaper
+  .local/lib/nicerice
+  .local/share/applications/nicerice-menu.desktop
   .local/share/applications/xfce4-terminal.desktop
   .local/share/debian-spin.py
   .local/share/fonts/nicerice
+  .local/share/icons/YAMIS-Cyan
   .local/share/nicerice/wallpaper
   .local/share/xfce4/helpers/librewolf.desktop
   .local/share/plank/themes/Clear

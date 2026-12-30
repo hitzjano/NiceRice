@@ -2,8 +2,8 @@ alignment	'center'
 auto-pinning	true
 current-workspace-only	false
 hide-delay	300
-hide-mode	'auto'
-icon-size	48
+hide-mode	'none'
+icon-size	32
 items-alignment	'center'
 lock-items	false
 offset	0

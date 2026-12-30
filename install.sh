@@ -11,9 +11,12 @@ DRACULA_URL=https://github.com/dracula/gtk.git
 DRACULA_COMMIT=71640b9456110f3bac2130d0b387a3154a9fb4d2
 FRAME_URL=https://github.com/iamabhas/dotfiles.git
 FRAME_COMMIT=f3407eb9a722da77427aa21501247671e1af1616
+ICONS_URL=https://github.com/harpoonwithaz/YAMIS-Cosmic.git
+ICONS_COMMIT=8e6ef019906b7bc6910683360e3ea6130ef8039f
 FONT_URL=https://github.com/JetBrains/JetBrainsMono/releases/download/v2.242/JetBrainsMono-2.242.zip
 FONT_SHA256=4e315b4ef176ce7ffc971b14997bdc8f646e3d1e5b913d1ecba3a3b10b4a1a9f
 
+ICON_COLOR=34a3ac
 LIBREWOLF=1 APPS=1
 
 usage() {
@@ -139,6 +142,33 @@ else
   mv "$TEMP/frame/xfce/border-only" ~/.themes/
 fi
 
+step "Icons"
+icons=$HOME/.local/share/icons/YAMIS-Cyan
+icons_state=$ICONS_COMMIT-$ICON_COLOR-1   # raise the last number when the steps below change
+if up_to_date "$icons" "$icons_state"; then
+  info "YAMIS-Cyan is up to date."
+else
+  info "Downloading and colouring YAMIS ..."
+  fetch_commit "$ICONS_URL" "$ICONS_COMMIT" "$TEMP/icons"
+  rm -rf "$TEMP/icons/.git" "$TEMP/icons/assets"
+  # Real files only, sed -i would turn the many links into copies
+  find "$TEMP/icons" -type f -name '*.svg' -exec sed -i "s/#d8dee9/#$ICON_COLOR/gI" {} +
+  sed -i 's/^Name=.*/Name=YAMIS-Cyan/' "$TEMP/icons/index.theme"
+  # Names that Xfce looks for and YAMIS does not have
+  link() { [[ -e $TEMP/icons/$2 ]]; ln -s "../../$2" "$TEMP/icons/apps/scalable/$1.svg"; }
+  link nicerice-menu categories/scalable/applications-all-symbolic.svg
+  link xfsm-lock preferences/scalable/system-lock-screen.svg
+  link xfsm-logout apps/scalable/system-log-out.svg
+  link xfsm-reboot apps/scalable/system-reboot.svg
+  link xfsm-shutdown apps/scalable/system-shutdown.svg
+  link xfsm-suspend apps/scalable/system-suspend.svg
+  link xfsm-hibernate apps/scalable/system-hibernate.svg
+  echo "$icons_state" > "$TEMP/icons/.nicerice"
+  mkdir -p "$(dirname "$icons")"
+  rm -rf "$icons"
+  mv "$TEMP/icons" "$icons"
+fi
+
 step "Font"
 fonts=$HOME/.local/share/fonts/nicerice
 if up_to_date "$fonts" "$FONT_SHA256"; then
@@ -170,7 +200,7 @@ if ! grep -qF '# >>> NiceRice >>>' ~/.bashrc 2>/dev/null; then
     '# <<< NiceRice <<<' >> ~/.bashrc
 fi
 install -m 644 "$REPO/bin/debian-spin.py" ~/.local/share/debian-spin.py
-install -m 755 "$REPO/bin/nicerice-terminal" "$REPO/bin/nicerice-wallpaper" ~/.local/bin/
+install -m 755 "$REPO/bin/nicerice-dock" "$REPO/bin/nicerice-terminal" "$REPO/bin/nicerice-wallpaper" ~/.local/bin/
 ln -sfn /usr/bin/batcat ~/.local/bin/bat
 install -m 644 "$REPO/config/gtk.css" ~/.config/gtk-3.0/gtk.css
 # Start menu entry: the original with an adjusted start line
@@ -193,7 +223,7 @@ python3 "$REPO/lib/xfconf.py" apply "$REPO/config/xfconf.json" "${subst[@]}"
 start_app xfce4-panel
 gsettings set org.gnome.desktop.interface color-scheme prefer-dark
 gsettings set org.gnome.desktop.interface gtk-theme Dracula-Blue
-gsettings set org.gnome.desktop.interface icon-theme Papirus-Dark
+gsettings set org.gnome.desktop.interface icon-theme YAMIS-Cyan
 gsettings set org.gnome.desktop.interface font-name 'JetBrains Mono 10'
 
 step "Wallpaper"
@@ -219,16 +249,27 @@ start_app ~/.local/bin/nicerice-wallpaper --watch
 step "Dock"
 quit_app plank
 dock=$HOME/.config/plank/dock1/launchers
-mkdir -p "$dock" ~/.local/share/plank/themes/Clear
+mkdir -p "$dock" ~/.local/share/plank/themes/Clear ~/.local/lib/nicerice
 install -m 644 "$REPO/config/plank-clear.theme" ~/.local/share/plank/themes/Clear/dock.theme
+gcc -O2 -fPIC -shared -o ~/.local/lib/nicerice/plank-dot.so "$REPO/src/plank-dot.c"
 pin() { printf '[PlankDockItemPreferences]\nLauncher=%s\n' "$2" > "$dock/$1.dockitem"; }
-pin menu docklet://applications
+# Plank's own menu only opens with a right click
+cat > ~/.local/share/applications/nicerice-menu.desktop <<'D'
+[Desktop Entry]
+Type=Application
+Name=Applications
+Exec=xfdesktop --menu
+Icon=nicerice-menu
+NoDisplay=true
+StartupNotify=false
+D
+pin menu "file://$HOME/.local/share/applications/nicerice-menu.desktop"
 pin xfce4-terminal "file://$HOME/.local/share/applications/xfce4-terminal.desktop"
 pin thunar file:///usr/share/applications/thunar.desktop
 while IFS=$'\t' read -r k v; do gsettings set "$PLANK" "$k" "$v"; done < "$REPO/config/plank.tsv"
 gsettings set "$PLANK" dock-items "['menu.dockitem', 'xfce4-terminal.dockitem', 'thunar.dockitem']"
-printf '[Desktop Entry]\nType=Application\nName=Plank\nExec=plank\n' > ~/.config/autostart/plank.desktop
-start_app plank
+printf '[Desktop Entry]\nType=Application\nName=Plank\nExec=%s\n' "$HOME/.local/bin/nicerice-dock" > ~/.config/autostart/plank.desktop
+start_app ~/.local/bin/nicerice-dock
 
 if (( LIBREWOLF )); then
   step "Setting up LibreWolf"
@@ -262,7 +303,7 @@ packages_ok() { local p; for p in "${packages[@]}"; do installed "$p" || { info 
 xf() { python3 "$REPO/lib/xfconf.py" check "$REPO/config/xfconf.json" "$1" "${subst[@]}"; }
 shell_ok() { cmp -s "$REPO/config/zshrc" ~/.zshrc && zsh -n ~/.zshrc && grep -qF 'NiceRice' ~/.bashrc; }
 logo_ok() { cmp -s "$REPO/bin/debian-spin.py" ~/.local/share/debian-spin.py && command -v fastfetch; }
-themes_ok() { [[ -f ~/.themes/Dracula-Blue/gtk-3.20/gtk.css && -f ~/.themes/border-only/xfwm4/themerc && -d /usr/share/icons/Papirus-Dark ]]; }
+themes_ok() { [[ -f ~/.themes/Dracula-Blue/gtk-3.20/gtk.css && -f ~/.themes/border-only/xfwm4/themerc && -d /usr/share/icons/Papirus-Dark && -e $icons/apps/scalable/nicerice-menu.svg ]]; }
 font_ok() { [[ $(fc-match -f '%{family}' 'JetBrains Mono') == 'JetBrains Mono'* ]]; }
 running() { local _; for _ in {1..30}; do pgrep -u "$UID" -x "$1" && return 0; sleep 0.1; done; return 1; }
 wallpaper_ok() {
@@ -271,7 +312,7 @@ wallpaper_ok() {
     p=$(xfconf-query -c xfce4-desktop -p "/backdrop/screen0/monitor$m/workspace0/last-image") && [[ -f $p && $p == "$images"/* ]] || return 1
   done < <(xrandr --query | awk '/ connected/ {print $1}')
 }
-dock_ok() { [[ $(gsettings get "$PLANK" theme) == "'Clear'" ]] && running plank; }
+dock_ok() { [[ $(gsettings get "$PLANK" theme) == "'Clear'" ]] && running plank && grep -q plank-dot.so "/proc/$(pgrep -u "$UID" -o -x plank)/maps"; }
 librewolf_ok() { installed librewolf && [[ -f ~/.local/share/xfce4/helpers/librewolf.desktop ]] && python3 -c 'import json,sys; e=json.load(open(sys.argv[1]))["policies"]["ExtensionSettings"]; sys.exit("addon@darkreader.org" not in e)' "$POLICY"; }
 }
 

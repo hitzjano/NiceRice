@@ -5,8 +5,10 @@ curl
 dconf-gsettings-backend
 fastfetch
 fontconfig
+gcc
 git
 gsettings-desktop-schemas
+libc6-dev
 libglib2.0-bin
 librsvg2-common
 papirus-icon-theme

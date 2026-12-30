@@ -27,7 +27,7 @@
     },
     "xsettings": {
       "/Net/ThemeName": ["string", "Dracula-Blue"],
-      "/Net/IconThemeName": ["string", "Papirus-Dark"],
+      "/Net/IconThemeName": ["string", "YAMIS-Cyan"],
       "/Gtk/FontName": ["string", "JetBrains Mono 10"],
       "/Xft/DPI": ["int", "90"]
     },

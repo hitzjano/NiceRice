@@ -1,0 +1,22 @@
+#!/bin/bash
+# Starts Plank with the rising dot (src/plank-dot.c), or plain if it is missing.
+# Plank stays at its old place when the screen size changes (another monitor,
+# RDP window), so it is restarted then. Ends together with Plank.
+set -u
+dot=$HOME/.local/lib/nicerice/plank-dot.so
+[[ -f $dot ]] || dot=
+
+layout() { xrandr --current 2>/dev/null | awk '/ connected/ {print $1, $3, $4}'; }
+start() { LD_PRELOAD=$dot plank & pid=$!; }
+
+trap 'kill "$pid" 2>/dev/null; exit 0' TERM INT HUP
+known=$(layout)
+start
+while sleep 2 && kill -0 "$pid" 2>/dev/null; do
+  now=$(layout)
+  [[ -n $now && $now != "$known" ]] || continue
+  known=$now
+  kill "$pid" 2>/dev/null
+  wait "$pid" 2>/dev/null
+  start
+done
