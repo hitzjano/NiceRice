@@ -44,6 +44,7 @@ info "$aside"
 
 step "Restoring files ($STATE)"
 quit_app plank
+quit_app nicerice-wallpa   # process names are cut off after 15 characters
 quit_app xfce4-panel
 for d in "${FILES[@]}"; do
   rm -rf -- "${HOME:?}/$d"   # a full copy is in $aside

@@ -2,9 +2,25 @@
 # Sets the newest image in ~/.local/share/nicerice/wallpaper as background
 # on all connected monitors and all workspaces.
 #   nicerice-wallpaper           set it everywhere
-#   nicerice-wallpaper --new     only where no other image was chosen (autostart)
+#   nicerice-wallpaper --new     only where no other image was chosen
+#   nicerice-wallpaper --watch   like --new, then again whenever the monitors change (autostart)
 set -u
 FOLDER=$HOME/.local/share/nicerice/wallpaper
+
+if [[ ${1:-} == --watch ]]; then
+  # Monitor names differ per session (Virtual-1, HDMI-1, rdp0 over RDP, ...),
+  # and monitors can appear later. Ends together with the X session.
+  known=
+  # Images set while xfdesktop is still starting would not show up
+  for _ in {1..30}; do pgrep -u "$(id -u)" -x xfdesktop >/dev/null && break; sleep 1; done
+  sleep 2
+  while now=$(xrandr --current 2>/dev/null); do
+    now=$(awk '/ connected/ {print $1}' <<< "$now")
+    if [[ -n $now && $now != "$known" ]] && "$0" --new; then known=$now; fi
+    sleep 3
+  done
+  exit 0
+fi
 
 image=$(find -L "$FOLDER" -maxdepth 1 -type f \
   \( -iname '*.svg' -o -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) \
@@ -17,6 +33,7 @@ workspaces=$(xfconf-query -c xfwm4 -p /general/workspace_count 2>/dev/null)
 monitors=$(xrandr --query 2>/dev/null | awk '/ connected/ {print $1}')
 [[ -n $monitors ]] || { echo "No monitors found. Is the desktop session running?" >&2; exit 1; }
 
+changed=0
 while read -r m; do
   for (( i = 0; i < workspaces; i++ )); do
     p=/backdrop/screen0/monitor$m/workspace$i
@@ -25,13 +42,15 @@ while read -r m; do
     if [[ ${1:-} == --new && -n $old && -e $old && $old != "$FOLDER"/* && $old != /usr/share/* ]]; then
       continue
     fi
+    [[ $old == "$image" ]] || changed=1
     xfconf-query -c xfce4-desktop -p "$p/last-image" -n -t string -s "$image" || exit 1
     xfconf-query -c xfce4-desktop -p "$p/image-style" -n -t int -s 5
   done
 done <<< "$monitors"
 
-# Same file name, new content: reload the background
-if [[ ${1:-} != --new ]] && pgrep -u "$(id -u)" -x xfdesktop >/dev/null; then
+# Reload the background: always when called by hand (same file name, new content),
+# at login only if something changed
+if [[ ${1:-} != --new || $changed == 1 ]] && pgrep -u "$(id -u)" -x xfdesktop >/dev/null; then
   xfdesktop --reload >/dev/null 2>&1
 fi
 exit 0

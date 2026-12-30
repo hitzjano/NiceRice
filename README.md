@@ -57,7 +57,7 @@ Windows also tile when you drag them to the screen edge. xfwm4 remembers only on
 
 ## Changing the wallpaper
 
-Put an image into `~/.local/share/nicerice/wallpaper/` and run `nicerice-wallpaper`. The newest image is used on all monitors and workspaces, including monitors you connect later. An image chosen in the Xfce settings is kept at login.
+Put an image into `~/.local/share/nicerice/wallpaper/` and run `nicerice-wallpaper`. The newest image is used on all monitors and workspaces, including monitors you connect later and remote desktop (RDP) sessions. An image chosen in the Xfce settings is kept at login.
 
 ## Manual steps
 

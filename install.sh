@@ -210,9 +210,11 @@ cat > ~/.config/autostart/nicerice-wallpaper.desktop <<D
 Type=Application
 Name=NiceRice Wallpaper
 Comment=Sets the wallpaper on newly connected monitors as well
-Exec=$HOME/.local/bin/nicerice-wallpaper --new
+Exec=$HOME/.local/bin/nicerice-wallpaper --watch
 OnlyShowIn=XFCE;
 D
+quit_app nicerice-wallpa   # process names are cut off after 15 characters
+start_app ~/.local/bin/nicerice-wallpaper --watch
 
 step "Dock"
 quit_app plank
