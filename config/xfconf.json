@@ -32,7 +32,8 @@
       "/Xft/DPI": ["int", "90"]
     },
     "xfce4-keyboard-shortcuts": {
-      "/commands/custom/<Super>t": ["string", "@TERMINAL@"],
+      "/commands/custom/<Super>t": ["string", "xfce4-terminal"],
+      "/commands/custom/<Super>c": ["string", "python3 @HOME@/.local/bin/center-window.py"],
       "/xfwm4/custom/<Super>Left": ["string", "tile_left_key"],
       "/xfwm4/custom/<Super>Right": ["string", "tile_right_key"],
       "/xfwm4/custom/<Super>Up": ["string", "maximize_window_key"],

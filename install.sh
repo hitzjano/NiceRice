@@ -200,12 +200,14 @@ if ! grep -qF '# >>> NiceRice >>>' ~/.bashrc 2>/dev/null; then
     '# <<< NiceRice <<<' >> ~/.bashrc
 fi
 install -m 644 "$REPO/bin/debian-spin.py" ~/.local/share/debian-spin.py
-install -m 755 "$REPO/bin/nicerice-dock" "$REPO/bin/nicerice-terminal" "$REPO/bin/nicerice-wallpaper" ~/.local/bin/
+install -m 755 "$REPO/bin/nicerice-dock" "$REPO/bin/nicerice-wallpaper" ~/.local/bin/
 ln -sfn /usr/bin/batcat ~/.local/bin/bat
 install -m 644 "$REPO/config/gtk.css" ~/.config/gtk-3.0/gtk.css
-# Start menu entry: the original with an adjusted start line
-sed "s|^Exec=xfce4-terminal\$|Exec=$HOME/.local/bin/nicerice-terminal|" \
-  /usr/share/applications/xfce4-terminal.desktop > ~/.local/share/applications/xfce4-terminal.desktop
+# Older versions started the terminal at a fixed position, window-memory.py does that now
+rm -f ~/.local/bin/nicerice-terminal
+if grep -qs '^Exec=.*/nicerice-terminal$' ~/.local/share/applications/xfce4-terminal.desktop; then
+  rm -f ~/.local/share/applications/xfce4-terminal.desktop
+fi
 
 if (( APPS )) && [[ ! -e ~/.config/btop/btop.conf ]]; then
   mkdir -p ~/.config/btop
@@ -214,8 +216,16 @@ fi
 
 # ---------------------------------------------------------------- Xfce
 step "Xfce settings"
-geometry=$("$REPO/bin/nicerice-terminal" --show)
-subst=("TERMINAL=$HOME/.local/bin/nicerice-terminal" "GEOMETRY=${geometry%%+*}")
+# The terminal starts close to the default window size, so it hardly jumps when
+# window-memory.py places it. One cell is 8x20 pixels with JetBrains Mono 11 at 90 DPI.
+geometry=$(xrandr --query | python3 -c '
+import json, re, sys
+size = json.load(open(sys.argv[1]))
+screens = re.findall(r" connected (primary )?(\d+)x(\d+)\+", sys.stdin.read())
+_, w, h = max(screens, key=lambda s: bool(s[0]), default=("", 1920, 1080))
+print("%dx%d" % (max(80, int(w) * size["width"] / 8), max(24, (int(h) - 26) * size["height"] / 20)))
+' "$REPO/config/window-size.json")
+subst=("HOME=$HOME" "GEOMETRY=$geometry")
 info "Terminal: $geometry"
 # A running panel would write its old values back
 quit_app xfce4-panel
@@ -225,6 +235,13 @@ gsettings set org.gnome.desktop.interface color-scheme prefer-dark
 gsettings set org.gnome.desktop.interface gtk-theme Dracula-Blue
 gsettings set org.gnome.desktop.interface icon-theme YAMIS-Cyan
 gsettings set org.gnome.desktop.interface font-name 'JetBrains Mono 10'
+
+step "Window memory"
+install -m 644 "$REPO/config/window-size.json" ~/.config/nicerice/window-size.json
+install -m 755 "$REPO/bin/window-memory.py" "$REPO/bin/center-window.py" ~/.local/bin/
+install -m 644 "$REPO/config/window-memory.desktop" ~/.config/autostart/window-memory.desktop
+quit_window_memory
+start_app python3 ~/.local/bin/window-memory.py
 
 step "Wallpaper"
 images=$DATA/wallpaper
@@ -264,7 +281,7 @@ NoDisplay=true
 StartupNotify=false
 D
 pin menu "file://$HOME/.local/share/applications/nicerice-menu.desktop"
-pin xfce4-terminal "file://$HOME/.local/share/applications/xfce4-terminal.desktop"
+pin xfce4-terminal file:///usr/share/applications/xfce4-terminal.desktop
 pin thunar file:///usr/share/applications/thunar.desktop
 while IFS=$'\t' read -r k v; do gsettings set "$PLANK" "$k" "$v"; done < "$REPO/config/plank.tsv"
 gsettings set "$PLANK" dock-items "['menu.dockitem', 'xfce4-terminal.dockitem', 'thunar.dockitem']"
@@ -312,6 +329,12 @@ wallpaper_ok() {
     p=$(xfconf-query -c xfce4-desktop -p "/backdrop/screen0/monitor$m/workspace0/last-image") && [[ -f $p && $p == "$images"/* ]] || return 1
   done < <(xrandr --query | awk '/ connected/ {print $1}')
 }
+window_memory_ok() {
+  [[ -f ~/.config/autostart/window-memory.desktop && -f ~/.local/bin/center-window.py ]] || return 1
+  cmp -s "$REPO/config/window-size.json" ~/.config/nicerice/window-size.json && python3 -c 'import Xlib' || return 1
+  sleep 1   # long enough to notice a crash right after the start
+  [[ $(window_memory_pids | wc -l) == 1 ]]
+}
 dock_ok() { [[ $(gsettings get "$PLANK" theme) == "'Clear'" ]] && running plank && grep -q plank-dot.so "/proc/$(pgrep -u "$UID" -o -x plank)/maps"; }
 librewolf_ok() { installed librewolf && [[ -f ~/.local/share/xfce4/helpers/librewolf.desktop ]] && python3 -c 'import json,sys; e=json.load(open(sys.argv[1]))["policies"]["ExtensionSettings"]; sys.exit("addon@darkreader.org" not in e)' "$POLICY"; }
 }
@@ -329,6 +352,7 @@ report "Desktop" xf xfce4-desktop
 report "Panel" xf xfce4-panel
 report "Panel running" running xfce4-panel
 report "Wallpaper" wallpaper_ok
+report "Window memory" window_memory_ok
 report "Dock" dock_ok
 if (( LIBREWOLF )); then report "LibreWolf" librewolf_ok; fi
 

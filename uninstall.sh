@@ -45,6 +45,7 @@ info "$aside"
 step "Restoring files ($STATE)"
 quit_app plank
 quit_app nicerice-wallpa   # process names are cut off after 15 characters
+quit_window_memory
 quit_app xfce4-panel
 for d in "${FILES[@]}"; do
   rm -rf -- "${HOME:?}/$d"   # a full copy is in $aside
@@ -66,6 +67,7 @@ if [[ -f $aside/plank.tsv ]]; then
 fi
 start_app xfce4-panel
 if [[ -f $HOME/.config/autostart/plank.desktop ]]; then start_app plank; fi
+if [[ -f $HOME/.config/autostart/window-memory.desktop ]]; then start_app python3 ~/.local/bin/window-memory.py; fi
 
 if [[ -f $POLICY.nicerice ]]; then
   step "Resetting LibreWolf policies"

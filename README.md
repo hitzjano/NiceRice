@@ -33,8 +33,9 @@ If Debian says "is not in the sudoers file", run this as root and log in again: 
 ## What you get
 
 - **Shell:** zsh in the Xfce terminal with grey suggestions (Tab accepts them), a Tab menu and syntax highlighting. Your login shell stays bash.
-- **Terminal:** custom colours, slightly transparent, size and position fitted to your screen, and a Debian logo that spins next to fastfetch until you first press Enter
+- **Terminal:** custom colours, slightly transparent, and a Debian logo that spins next to fastfetch until you first press Enter
 - **Xfce:** Dracula-Blue theme, border-only window frames, single-colour cyan icons, JetBrains Mono font, a slim transparent top panel, 4 workspaces
+- **Windows:** programs open centered at a default size. After that each program remembers its size, position, maximized and fullscreen state.
 - **Files:** Thunar with the same background and transparency as the terminal
 - **Dock:** Plank with its own transparent theme, always visible. The first icon opens the application menu. The dot below the active program rises a little.
 - **LibreWolf:** default browser with uBlock Origin, Dark Reader and nightTab
@@ -50,6 +51,7 @@ If Debian says "is not in the sudoers file", run this as root and log in again: 
 | Super + ↑ / ↓ | maximise / minimise |
 | Super + Alt + ← / → | top left / top right quarter |
 | Super + Alt + ↓ / ↑ | bottom left / bottom right quarter |
+| Super + C | center the window and reset it to the default size |
 | Super + T | terminal |
 | Super + E | files |
 | Super + R | run a program |
@@ -59,6 +61,12 @@ Windows also tile when you drag them to the screen edge. xfwm4 remembers only on
 ## Changing the wallpaper
 
 Put an image into `~/.local/share/nicerice/wallpaper/` and run `nicerice-wallpaper`. The newest image is used on all monitors and workspaces, including monitors you connect later and remote desktop (RDP) sessions. An image chosen in the Xfce settings is kept at login.
+
+## Changing the window size
+
+- **Default size:** set `width` and `height` in `config/window-size.json` (fractions of the free screen area) and run `./install.sh` again. New programs and Super + C both use it.
+- **Forget all positions:** `pkill -f window-memory.py; rm ~/.local/state/window-memory.json`, then log out and back in.
+- **Leave a program alone:** add its window class in lower case to `IGNORE` in `bin/window-memory.py` and run `./install.sh` again.
 
 ## Changing the icon colour
 

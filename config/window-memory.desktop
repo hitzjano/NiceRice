@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Window Memory
+Comment=Remember window size and position per app
+Exec=sh -c "exec python3 $HOME/.local/bin/window-memory.py"

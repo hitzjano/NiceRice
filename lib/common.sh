@@ -21,20 +21,24 @@ FILES=(
   .config/plank/dock1/launchers
   .config/autostart/plank.desktop
   .config/autostart/nicerice-wallpaper.desktop
+  .config/autostart/window-memory.desktop
   .config/librewolf/librewolf/librewolf.overrides.cfg
   .local/bin/bat
+  .local/bin/center-window.py
   .local/bin/nicerice-dock
-  .local/bin/nicerice-terminal
+  .local/bin/nicerice-terminal   # only in older versions
   .local/bin/nicerice-wallpaper
+  .local/bin/window-memory.py
   .local/lib/nicerice
   .local/share/applications/nicerice-menu.desktop
-  .local/share/applications/xfce4-terminal.desktop
+  .local/share/applications/xfce4-terminal.desktop   # only in older versions
   .local/share/debian-spin.py
   .local/share/fonts/nicerice
   .local/share/icons/YAMIS-Cyan
   .local/share/nicerice/wallpaper
   .local/share/xfce4/helpers/librewolf.desktop
   .local/share/plank/themes/Clear
+  .local/state/window-memory.json
   .themes/Dracula-Blue
   .themes/border-only
 )
@@ -75,6 +79,15 @@ quit_app() {
   for _ in {1..50}; do pgrep -u "$uid" -x "$1" >/dev/null || return 0; sleep 0.1; done
   pkill -u "$uid" -x "$1" || true
   sleep 0.5
+}
+# The process name of Python scripts is just "python3", so look at the command line
+window_memory_pids() { pgrep -u "$(id -u)" -f '^([^ ]*/)?python3 [^ ]*/\.local/bin/window-memory\.py$'; }
+quit_window_memory() {
+  local pids; pids=$(window_memory_pids) || return 0
+  # shellcheck disable=SC2086  # one argument per process
+  kill $pids 2>/dev/null || true
+  for _ in {1..50}; do window_memory_pids >/dev/null || return 0; sleep 0.1; done
+  die "window-memory.py does not stop (process $pids)."
 }
 start_app() { setsid -f "$@" >/dev/null 2>&1 </dev/null; }
 
