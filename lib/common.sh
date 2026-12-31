@@ -39,6 +39,7 @@ FILES=(
   .local/share/xfce4/helpers/librewolf.desktop
   .local/share/plank/themes/Clear
   .local/state/window-memory.json
+  .icons/NiceRice-Cursor
   .themes/Dracula-Blue
   .themes/border-only
 )

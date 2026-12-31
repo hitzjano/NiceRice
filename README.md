@@ -35,6 +35,7 @@ If Debian says "is not in the sudoers file", run this as root and log in again: 
 - **Shell:** zsh in the Xfce terminal with grey suggestions (Tab accepts them), a Tab menu and syntax highlighting. Your login shell stays bash.
 - **Terminal:** custom colours, slightly transparent, and a Debian logo that spins next to fastfetch until you first press Enter
 - **Xfce:** Dracula-Blue theme, border-only window frames, single-colour cyan icons, JetBrains Mono font, a slim transparent top panel, 4 workspaces
+- **Mouse cursor:** cyan border like the active window, see-through dark inside. A plain rectangle over text, and a hand that closes while you drag a window.
 - **Windows:** programs open centered at a default size. After that each program remembers its size, position, maximized and fullscreen state.
 - **Files:** Thunar with the same background and transparency as the terminal
 - **Dock:** Plank with its own transparent theme, always visible. The first icon opens the application menu. The dot below the active program rises a little.
@@ -71,6 +72,10 @@ Put an image into `~/.local/share/nicerice/wallpaper/` and run `nicerice-wallpap
 ## Changing the icon colour
 
 Set `ICON_COLOR` in `install.sh` and run it again. Programs without a YAMIS icon keep their coloured Papirus icon.
+
+## Changing the mouse cursor
+
+`lib/cursors.py` draws the cursors during installation. Colours, border width (`LINE`) and `OPACITY` are at the top, followed by the shapes: `BEAM` is the rectangle over text, `HAND` the link cursor, `CLOSING` the hand while dragging. Run `./install.sh` again after a change, then log out and back in.
 
 ## Changing the dock
 

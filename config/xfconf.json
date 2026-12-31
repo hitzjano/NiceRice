@@ -28,6 +28,8 @@
     "xsettings": {
       "/Net/ThemeName": ["string", "Dracula-Blue"],
       "/Net/IconThemeName": ["string", "YAMIS-Cyan"],
+      "/Gtk/CursorThemeName": ["string", "NiceRice-Cursor"],
+      "/Gtk/CursorThemeSize": ["int", "24"],
       "/Gtk/FontName": ["string", "JetBrains Mono 10"],
       "/Xft/DPI": ["int", "90"]
     },

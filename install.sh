@@ -169,6 +169,19 @@ else
   mv "$TEMP/icons" "$icons"
 fi
 
+step "Mouse cursor"
+cursors=$HOME/.icons/NiceRice-Cursor   # libXcursor does not look in ~/.local/share/icons
+cursors_state=$(sha256sum "$REPO/lib/cursors.py" | cut -c1-12)
+if up_to_date "$cursors" "$cursors_state"; then
+  info "NiceRice-Cursor is up to date."
+else
+  python3 "$REPO/lib/cursors.py" "$TEMP/cursors"
+  echo "$cursors_state" > "$TEMP/cursors/.nicerice"
+  mkdir -p ~/.icons
+  rm -rf "$cursors"
+  mv "$TEMP/cursors" "$cursors"
+fi
+
 step "Font"
 fonts=$HOME/.local/share/fonts/nicerice
 if up_to_date "$fonts" "$FONT_SHA256"; then
@@ -321,6 +334,7 @@ xf() { python3 "$REPO/lib/xfconf.py" check "$REPO/config/xfconf.json" "$1" "${su
 shell_ok() { cmp -s "$REPO/config/zshrc" ~/.zshrc && zsh -n ~/.zshrc && grep -qF 'NiceRice' ~/.bashrc; }
 logo_ok() { cmp -s "$REPO/bin/debian-spin.py" ~/.local/share/debian-spin.py && command -v fastfetch; }
 themes_ok() { [[ -f ~/.themes/Dracula-Blue/gtk-3.20/gtk.css && -f ~/.themes/border-only/xfwm4/themerc && -d /usr/share/icons/Papirus-Dark && -e $icons/apps/scalable/nicerice-menu.svg ]]; }
+cursor_ok() { up_to_date "$cursors" "$cursors_state" && [[ -s $cursors/cursors/left_ptr && -s $cursors/cursors/xterm ]]; }
 font_ok() { [[ $(fc-match -f '%{family}' 'JetBrains Mono') == 'JetBrains Mono'* ]]; }
 running() { local _; for _ in {1..30}; do pgrep -u "$UID" -x "$1" && return 0; sleep 0.1; done; return 1; }
 wallpaper_ok() {
@@ -343,6 +357,7 @@ report "Packages" packages_ok
 report "Shell" shell_ok
 report "Logo" logo_ok
 report "Themes and icons" themes_ok
+report "Mouse cursor" cursor_ok
 report "Font" font_ok
 report "Appearance" xf xsettings
 report "Windows" xf xfwm4
