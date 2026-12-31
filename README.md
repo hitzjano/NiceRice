@@ -4,9 +4,9 @@ One command turns a fresh Debian 13 with Xfce into this:
 
 ![Desktop with panel, dock and wallpaper](docs/images/desktop.png)
 
-![Terminal with the spinning Debian logo](docs/images/logo.gif)
+![Centered terminal with the spinning Debian logo](docs/images/terminal.gif)
 
-![Desktop with an open terminal](docs/images/terminal.png)
+![Centered file manager](docs/images/files.png)
 
 ![Tiled windows with btop, fastfetch and lazygit](docs/images/tiling.png)
 
